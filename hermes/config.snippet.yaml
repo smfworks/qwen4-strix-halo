@@ -1,0 +1,37 @@
+# Hermes Agent: make the local Qwen4 server the primary model.
+#
+# Merge these keys into ~/.hermes/config.yaml, and into each profile's own config
+# (~/.hermes/profiles/<name>/config.yaml). Keep a backup first. A key that already exists
+# (for example providers:, agent:, delegation:) must be merged, not duplicated.
+# Tested with Hermes Agent v0.23.6.
+
+model:
+  default: Qwen4-35B-A3B            # must equal the server's --alias (ALIAS in serve.env)
+  provider: qwen4-llama             # the key under providers: below
+  context_length: 262144            # matches CTX in serve.env
+
+providers:
+  qwen4-llama:
+    name: qwen4-llama
+    api: http://127.0.0.1:8080/v1   # PORT in serve.env; llama-server needs no API key
+    default_model: Qwen4-35B-A3B
+    context_length: 262144
+    discover_models: false
+    models:
+      - Qwen4-35B-A3B
+
+agent:
+  reasoning_overrides:
+    Qwen4-35B-A3B: high             # the Qwen4 chat template rejects Hermes' default "medium";
+                                    # it accepts low, high, xhigh (and "off" for no thinking)
+
+delegation:
+  max_concurrent_children: 1        # the server has 2 slots sharing one KV cache; keep helpers to 1
+
+# Optional but recommended: if the local server is down (for example the thermal guard
+# stopped it), Hermes falls back to a hosted model. Use any provider you have configured;
+# xai-oauth is just the example used when this recipe was written. This failover path was
+# configured but NOT forced in a live test (see README, "Honest caveats").
+fallback_providers:
+  - provider: xai-oauth
+    model: grok-4.7

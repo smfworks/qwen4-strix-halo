@@ -1,0 +1,12 @@
+[Unit]
+Description=Thermal and memory guard for qwen4-llama.service
+# PartOf: stopping or restarting the server also stops/restarts the guard.
+PartOf=qwen4-llama.service
+After=qwen4-llama.service
+
+[Service]
+Type=simple
+ExecStart=@INSTALL_DIR@/thermal-guard.sh
+# A trip exits 0 on purpose (the server is down, the job is done). Only crashes restart.
+Restart=on-failure
+RestartSec=2
