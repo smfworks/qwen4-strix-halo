@@ -1,0 +1,6 @@
+# local state created by the scripts when run from a checkout
+logs/
+models/
+bin/
+*.gguf
+.install-llama.*

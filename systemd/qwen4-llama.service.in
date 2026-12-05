@@ -1,0 +1,21 @@
+[Unit]
+Description=Qwen4-35B-A3B (llama.cpp ROCm, MTP + vision) OpenAI-compatible server
+# The guard is started with the server and stopped with it.
+Wants=qwen4-thermal-guard.service
+# If another service also needs the GPU or the RAM, make them exclusive, for example:
+# Conflicts=some-other-gpu-service.service
+
+[Service]
+Type=simple
+WorkingDirectory=@INSTALL_DIR@
+ExecStart=@INSTALL_DIR@/run-server.sh
+Restart=on-failure
+RestartSec=10
+# Loading is fast with mmap, but a cold page cache on a slow disk can take minutes.
+TimeoutStartSec=900
+TimeoutStopSec=60
+# Stops llama-server and the socat listeners together.
+KillMode=control-group
+
+[Install]
+WantedBy=default.target
